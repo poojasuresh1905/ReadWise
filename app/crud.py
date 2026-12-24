@@ -1,11 +1,20 @@
 from sqlalchemy.orm import Session
 from app.models import BookModel
-def create_book(db: Session, title: str, author: str):
-
+def create_book(
+    db: Session,
+    title: str,
+    author: str,
+    cover_url: str | None = None,
+    first_publish_year: int | None = None,
+    external_id: str | None = None
+):
     new_book = BookModel(
         title=title,
         author=author,
-        status="Want to Read"
+        status="Want to Read",
+        cover_url=cover_url,
+        first_publish_year=first_publish_year,
+        external_id=external_id
     )
 
     db.add(new_book)
@@ -50,3 +59,24 @@ def delete_book(db: Session, book_id: int):
     db.commit()
 
     return True
+
+def find_existing_book(db: Session, external_id: str):
+    return db.query(BookModel).filter(
+        BookModel.external_id == external_id
+    ).first()
+
+def get_book_by_id(db: Session, book_id: int):
+    return db.query(BookModel).filter(
+        BookModel.id == book_id
+    ).first()
+
+def delete_book(db: Session, book_id: int):
+    book = get_book_by_id(db, book_id)
+
+    if not book:
+        return None
+
+    db.delete(book)
+    db.commit()
+
+    return book
