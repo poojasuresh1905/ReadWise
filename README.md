@@ -5,11 +5,15 @@ PostgreSQL, and SQLAlchemy.
 
 ## Features
 
-- Add new books
-- Retrieve all books
-- Search for books
+- Add new books manually
+- Retrieve all books or a specific book by ID
+- Search for books by title
 - Update reading status
 - Delete books
+- Search for books using the Open Library API
+- Retrieve external book details
+- Import books from Open Library
+- Prevent duplicate imports using external IDs
 - Store book information in PostgreSQL
 
 ## Tech Stack
@@ -32,10 +36,14 @@ PostgreSQL, and SQLAlchemy.
 |--------|----------|-------------|
 | GET | /health | Check backend status |
 | GET | /books | Retrieve all books |
+| GET | /books/{book_id} | Retrieve a specific book |
 | GET | /books/search?title= | Search books by title |
 | POST | /books | Add a new book |
 | PATCH | /books/{book_id} | Update reading status |
 | DELETE | /books/{book_id} | Delete a book |
+| GET | /external-books | Search Open Library |
+| GET | /external-books/details | Retrieve external book details |
+| POST | /books/import | Import a book into ReadWise |
 
 ## Example Requests
 
@@ -56,6 +64,26 @@ PATCH /books/1
 
 ### Search for a Book
 GET /books/search?title=Atomic
+
+### Import a Book from Open Library
+
+POST /books/import
+
+```json
+{
+    "external_id": "/works/OL45804W"
+}
+```
+
+### Duplicate Import Prevention
+
+If the book already exists, the API returns:
+
+```json
+{
+    "detail": "Book already exists in the library"
+}
+```
 
 ## Running the Project
 
