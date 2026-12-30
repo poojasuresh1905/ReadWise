@@ -27,19 +27,33 @@ def create_book(
 
     return new_book
 
-def get_books(db: Session, skip: int = 0, limit: int = 10):
-    return db.query(BookModel).order_by(
+def get_books(
+    db: Session,
+    user_id: int,
+    skip: int = 0,
+    limit: int = 10
+):
+    return db.query(BookModel).filter(
+        BookModel.user_id == user_id
+    ).order_by(
         BookModel.id
     ).offset(skip).limit(limit).all()
 
-def search_books(db: Session, title: str):
+def search_books(db: Session, title: str, user_id: int):
     return db.query(BookModel).filter(
-        BookModel.title.ilike(f"%{title}%")
+        BookModel.title.ilike(f"%{title}%"),
+        BookModel.user_id == user_id
     ).all()
 
-def update_book_status(db: Session, book_id: int, status: str):
+def update_book_status(
+    db: Session,
+    book_id: int,
+    status: str,
+    user_id: int
+):
     book = db.query(BookModel).filter(
-        BookModel.id == book_id
+        BookModel.id == book_id,
+        BookModel.user_id == user_id
     ).first()
 
     if book is None:
@@ -52,18 +66,24 @@ def update_book_status(db: Session, book_id: int, status: str):
 
     return book
 
-def find_existing_book(db: Session, external_id: str):
+def find_existing_book(
+    db: Session,
+    external_id: str,
+    user_id: int
+):
     return db.query(BookModel).filter(
-        BookModel.external_id == external_id
+        BookModel.external_id == external_id,
+        BookModel.user_id == user_id
     ).first()
 
-def get_book_by_id(db: Session, book_id: int):
+def get_book_by_id(db: Session, book_id: int, user_id: int):
     return db.query(BookModel).filter(
-        BookModel.id == book_id
+        BookModel.id == book_id,
+        BookModel.user_id == user_id
     ).first()
 
-def delete_book(db: Session, book_id: int):
-    book = get_book_by_id(db, book_id)
+def delete_book(db: Session, book_id: int, user_id: int):
+    book = get_book_by_id(db, book_id, user_id)
 
     if not book:
         return None

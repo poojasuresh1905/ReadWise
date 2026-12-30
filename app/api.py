@@ -95,14 +95,28 @@ def health_check():
 def get_books(
     skip: int = 0,
     limit: int = 10,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: UserModel = Depends(get_current_user)
 ):
-    return crud.get_books(db, skip, limit)
+    return crud.get_books(
+        db=db,
+        user_id=current_user.id,
+        skip=skip,
+        limit=limit
+    )
 
 
 @app.get("/books/search", response_model=list[BookResponse])
-def search_books(title: str, db: Session = Depends(get_db)):
-    return crud.search_books(db, title)
+def search_books(
+    title: str,
+    db: Session = Depends(get_db),
+    current_user: UserModel = Depends(get_current_user)
+):
+    return crud.search_books(
+        db=db,
+        title=title,
+        user_id=current_user.id
+    )
 
 
 @app.post("/books", response_model=BookResponse)
@@ -125,12 +139,21 @@ def create_book(
 def update_book_status(
     book_id: int,
     update: StatusUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: UserModel = Depends(get_current_user)
 ):
-    book = crud.update_book_status(db, book_id, update.status)
+    book = crud.update_book_status(
+        db=db,
+        book_id=book_id,
+        status=update.status,
+        user_id=current_user.id
+    )
 
     if book is None:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Book not found"
+        )
 
     return book
 
@@ -146,13 +169,15 @@ def get_book_details(external_id: str):
 @app.post("/books/import", response_model=BookResponse)
 def import_book(
     request: BookImportRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: UserModel = Depends(get_current_user)
 ):
     book = prepare_book_for_import(request.external_id)
 
     existing_book = crud.find_existing_book(
         db=db,
-        external_id=request.external_id
+        external_id=request.external_id,
+        user_id=current_user.id
     )
 
     if existing_book:
@@ -167,15 +192,21 @@ def import_book(
         author=book["author"],
         cover_url=book["cover_url"],
         first_publish_year=book["first_publish_year"],
-        external_id=request.external_id
+        external_id=request.external_id,
+        user_id=current_user.id
     )
 
 @app.get("/books/{book_id}", response_model=BookResponse)
 def get_book(
     book_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: UserModel = Depends(get_current_user)
 ):
-    book = crud.get_book_by_id(db=db, book_id=book_id)
+    book = crud.get_book_by_id(
+        db=db,
+        book_id=book_id,
+        user_id=current_user.id
+    )
 
     if not book:
         raise HTTPException(
@@ -186,9 +217,16 @@ def get_book(
     return book
 
 @app.delete("/books/{book_id}")
-def delete_book(book_id: int, db: Session = Depends(get_db)):
-
-    result = crud.delete_book(db, book_id)
+def delete_book(
+    book_id: int,
+    db: Session = Depends(get_db),
+    current_user: UserModel = Depends(get_current_user)
+):
+    result = crud.delete_book(
+        db=db,
+        book_id=book_id,
+        user_id=current_user.id
+    )
 
     if result is None:
         raise HTTPException(
