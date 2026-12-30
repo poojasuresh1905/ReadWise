@@ -1,12 +1,15 @@
 from sqlalchemy.orm import Session
-from app.models import BookModel
+from app.models import BookModel, UserModel
+from app.security import hash_password
+
 def create_book(
     db: Session,
     title: str,
     author: str,
     cover_url: str | None = None,
     first_publish_year: int | None = None,
-    external_id: str | None = None
+    external_id: str | None = None,
+    user_id: int | None = None
 ):
     new_book = BookModel(
         title=title,
@@ -14,7 +17,8 @@ def create_book(
         status="Want to Read",
         cover_url=cover_url,
         first_publish_year=first_publish_year,
-        external_id=external_id
+        external_id=external_id,
+        user_id=user_id
     )
 
     db.add(new_book)
@@ -23,8 +27,10 @@ def create_book(
 
     return new_book
 
-def get_books(db: Session):
-    return db.query(BookModel).all()
+def get_books(db: Session, skip: int = 0, limit: int = 10):
+    return db.query(BookModel).order_by(
+        BookModel.id
+    ).offset(skip).limit(limit).all()
 
 def search_books(db: Session, title: str):
     return db.query(BookModel).filter(
@@ -46,20 +52,6 @@ def update_book_status(db: Session, book_id: int, status: str):
 
     return book
 
-def delete_book(db: Session, book_id: int):
-
-    book = db.query(BookModel).filter(
-        BookModel.id == book_id
-    ).first()
-
-    if book is None:
-        return False
-
-    db.delete(book)
-    db.commit()
-
-    return True
-
 def find_existing_book(db: Session, external_id: str):
     return db.query(BookModel).filter(
         BookModel.external_id == external_id
@@ -80,3 +72,28 @@ def delete_book(db: Session, book_id: int):
     db.commit()
 
     return book
+
+def find_existing_user(db: Session, username: str, email: str):
+    return db.query(UserModel).filter(
+        (UserModel.username == username) |
+        (UserModel.email == email)
+    ).first()
+
+
+def create_user(db: Session, username: str, email: str, password: str):
+    new_user = UserModel(
+        username=username,
+        email=email,
+        hashed_password=hash_password(password)
+    )
+
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    return new_user
+
+def get_user_by_email(db: Session, email: str):
+    return db.query(UserModel).filter(
+        UserModel.email == email
+    ).first()
