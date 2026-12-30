@@ -3,8 +3,13 @@
 ReadWise is a book tracking backend built using FastAPI,
 PostgreSQL, and SQLAlchemy.
 
+
 ## Features
 
+- User registration and login
+- JWT-based authentication
+- Protected book management endpoints
+- Separate book libraries for each user
 - Add new books manually
 - Retrieve all books or a specific book by ID
 - Search for books by title
@@ -13,8 +18,10 @@ PostgreSQL, and SQLAlchemy.
 - Search for books using the Open Library API
 - Retrieve external book details
 - Import books from Open Library
-- Prevent duplicate imports using external IDs
-- Store book information in PostgreSQL
+- Prevent duplicate imports within each user's library
+- Store book and user information in PostgreSQL
+
+
 
 ## Tech Stack
 
@@ -22,7 +29,11 @@ PostgreSQL, and SQLAlchemy.
 - FastAPI
 - PostgreSQL
 - SQLAlchemy
+- JWT Authentication
+- Pydantic
+- Open Library API
 - Git and GitHub
+
 
 ## Reading Status
 
@@ -30,12 +41,22 @@ PostgreSQL, and SQLAlchemy.
 - Currently Reading
 - Completed
 
+
 ## API Endpoints
+
+### User Authentication
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /register | Register a new user |
+| POST | /login | Login and obtain an access token |
+
+### Book Management
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | /health | Check backend status |
-| GET | /books | Retrieve all books |
+| GET | /books | Retrieve the user's books |
 | GET | /books/{book_id} | Retrieve a specific book |
 | GET | /books/search?title= | Search books by title |
 | POST | /books | Add a new book |
@@ -45,7 +66,55 @@ PostgreSQL, and SQLAlchemy.
 | GET | /external-books/details | Retrieve external book details |
 | POST | /books/import | Import a book into ReadWise |
 
+
 ## Example Requests
+
+### Register a User
+
+POST /register
+
+```json
+{
+    "username": "testuser",
+    "email": "test@example.com",
+    "password": "ExamplePassword123"
+}
+```
+
+### Login
+
+POST /login
+
+```json
+{
+    "email": "test@example.com",
+    "password": "ExamplePassword123"
+}
+```
+### Expected Login Response
+
+```json
+{
+    "access_token": "your_jwt_token",
+    "token_type": "bearer"
+}
+```
+### Authentication
+
+After logging in, use the returned JWT access token to access protected book endpoints.
+
+- Each user has a separate book library.
+- Users can only retrieve, update, and delete their own books.
+- Protected endpoints require a valid access token.
+- Missing or invalid tokens return a 401 Unauthorized error.
+
+### Using Swagger UI
+
+1. Register a new user.
+2. Log in using the `/login` endpoint.
+3. Copy the returned access token.
+4. Click the **Authorize** button in Swagger UI.
+5. Provide the access token and access the protected endpoints.
 
 ### Add a Book
 POST /books
