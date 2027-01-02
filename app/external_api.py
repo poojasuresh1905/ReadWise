@@ -1,8 +1,6 @@
 import httpx
 import requests
 
-from app import book
-
 def search_external_books(title: str):
     url = "https://openlibrary.org/search.json"
 
